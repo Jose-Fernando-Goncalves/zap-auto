@@ -14,7 +14,7 @@ def manda(texto):
 def test_estado_inicial_tem_regras_e_exemplos():
     e = c.get("/api/estado").json()
     assert len(e["regras"]) == 4 and e["numeros"]["tem_exemplos"]
-    assert e["conexao"] == {"liberado": False, "travado": False, "estado": "desligado", "qr": "", "erro": ""}
+    assert e["conexao"] == {"liberado": False, "travado": False, "estado": "desligado", "qr": "", "erro": "", "publico": False}
 
 
 def test_demo_responde_pela_regra_e_conta_uso():
@@ -102,3 +102,41 @@ def test_visitantes_antigos_saem_da_memoria(monkeypatch):
     for i in range(12):
         assert c.get("/api/estado", headers={"X-Sessao": f"visita{i:03}"}).status_code == 200
     assert len(dados._cons) <= 5
+
+
+def test_site_publico_cada_visitante_tem_a_propria_conexao(monkeypatch):
+    monkeypatch.setenv("ZAPAUTO_PUBLICO", "sim")
+    monkeypatch.setattr(whats.Conexao, "_rodar", lambda self: None)
+    a, b, d = ({"X-Sessao": f"donodozap{i}"} for i in range(3))
+    for h in (a, b, d):
+        assert c.post("/api/conexao/modo", json={"ligado": True}, headers=h).json()["liberado"]
+    assert c.post("/api/conexao/ligar", headers=a).json()["estado"] == "iniciando"
+    assert c.get("/api/estado", headers=b).json()["conexao"]["estado"] == "desligado"
+    c.post("/api/conexao/desligar", headers=b)  # um visitante não derruba o outro
+    assert c.get("/api/estado", headers=a).json()["conexao"]["estado"] == "iniciando"
+    monkeypatch.setattr(whats, "MAX_LIGADOS", 1)
+    assert c.post("/api/conexao/ligar", headers=d).status_code == 429
+    assert c.post("/api/conexao/modo", json={"ligado": True}).status_code == 403  # sem sessão própria
+
+    ficha = dados.visitante.set("donodozap0")
+    dados.receber("whatsapp", "111", "Contato", "oi")
+    dados.visitante.reset(ficha)
+    assert "Contato" in str(c.get("/api/estado", headers=a).json()["conversas"])
+    assert "Contato" not in str(c.get("/api/estado", headers=b).json()["conversas"])
+    c.post("/api/conexao/desligar", headers=a)
+    assert "Contato" not in str(c.get("/api/estado", headers=a).json()["conversas"])
+    assert "donodozap0" not in dados.em_uso
+
+
+def test_site_publico_desliga_depois_do_tempo(monkeypatch):
+    from app.main import conexoes
+    monkeypatch.setenv("ZAPAUTO_PUBLICO", "sim")
+    monkeypatch.setattr(whats.Conexao, "_rodar", lambda self: None)
+    h = {"X-Sessao": "demorado01"}
+    c.post("/api/conexao/modo", json={"ligado": True}, headers=h)
+    c.post("/api/conexao/ligar", headers=h)
+    conexoes.limpar()
+    assert c.get("/api/estado", headers=h).json()["conexao"]["estado"] == "iniciando"
+    monkeypatch.setattr(whats, "TEMPO_LIGADO", -1)
+    conexoes.limpar()
+    assert "tempo" in c.get("/api/estado", headers=h).json()["conexao"]["erro"]

@@ -230,9 +230,10 @@ function conexao() {
   chave.setAttribute('aria-checked', c.liberado); chave.disabled = c.travado;
   $('span', chave).textContent = c.travado ? 'Bloqueado nesta instalação' : c.liberado ? 'Modo real ativado' : 'Modo real desligado';
   $('#passo1-txt').textContent = c.travado ? 'O arquivo .env desta instalação bloqueia o modo real.' : 'Ative a chave abaixo. Dá para desligar quando quiser.';
+  $('#aviso-publico').hidden = !c.publico;
   const html = !c.liberado ? `<div class="bola">🔒</div><p class="estado">Modo real desligado</p><p>${c.travado ? 'Esta instalação só funciona em demonstração.' : 'Ative a chave do passo 1 para liberar.'} O celular de demonstração funciona normalmente.</p>`
-    : ligado ? `<div class="bola on">✓</div><p class="estado">Número ligado</p><p>As regras estão respondendo no WhatsApp.</p><button class="btn" data-desligar>Pausar o robô</button><button class="link" data-sair>Sair da conta neste computador</button>`
-    : c.estado === 'aguardando_qr' ? `${c.qr}<p class="estado">Leia com o WhatsApp do chip secundário</p><p>O código muda sozinho a cada poucos segundos.</p><button class="link" data-desligar>Cancelar</button>`
+    : ligado ? `<div class="bola on">✓</div><p class="estado">Número ligado</p><p>As regras estão respondendo no WhatsApp.</p>${c.publico ? '<button class="btn" data-desligar>Desconectar e apagar</button>' : '<button class="btn" data-desligar>Pausar o robô</button><button class="link" data-sair>Sair da conta neste computador</button>'}`
+    : c.estado === 'aguardando_qr' ? `${c.qr}<p class="estado">${c.publico ? 'Leia com o seu WhatsApp' : 'Leia com o WhatsApp do chip secundário'}</p><p>O código muda sozinho a cada poucos segundos.</p><button class="link" data-desligar>Cancelar</button>`
     : c.estado === 'iniciando' ? `<div class="gira"></div><p class="estado">Abrindo a ligação…</p><p>Pode levar alguns segundos.</p>`
     : c.estado === 'erro' ? `<div class="bola">!</div><p class="estado">Não deu para ligar</p><p>${esc(c.erro)}</p><button class="btn" data-ligar>Tentar de novo</button>`
     : `<div class="bola">📱</div><p class="estado">Pronto para ligar</p><p>Nenhum número ligado agora.</p><button class="btn" data-ligar>Ligar e mostrar o QR code</button>`;

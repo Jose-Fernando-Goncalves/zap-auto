@@ -76,6 +76,8 @@ A pasta `dados/` (banco e sessão do WhatsApp) e o arquivo `.env` ficam fora do 
 
 ## Publicar a demonstração
 
-O arquivo `render.yaml` publica o site no Render só com a demonstração: instala `requirements-publico.txt` (sem a neonize) e define `ZAPAUTO_MODO_REAL=nao`. Publicado assim, cada visitante tem um banco próprio, em memória: o que um escreve não aparece para os outros, e tudo volta ao padrão quando o serviço reinicia.
+O arquivo `render.yaml` publica o site no Render com `ZAPAUTO_PUBLICO=sim`. Nesse modo, cada visitante tem um banco próprio, em memória, e pode ligar o próprio WhatsApp pelo QR code. Ninguém vê nem controla a conexão de outro.
+
+Limites do site público: até 3 números ligados ao mesmo tempo, por no máximo 30 minutos cada. Ao desconectar, o site sai da conta e apaga as conversas do WhatsApp. Se a hospedagem reiniciar, a ligação cai. Para publicar sem o modo real, use `ZAPAUTO_MODO_REAL=nao`.
 
 Projeto sem vínculo com o WhatsApp ou a Meta.

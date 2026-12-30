@@ -16,6 +16,7 @@ CAMINHO = Path(os.environ.get("ZAPAUTO_BANCO", RAIZ / "dados" / "zapauto.db"))
 _trava = threading.RLock()
 MAX_VISITANTES = 200  # no site publicado, o visitante mais antigo sai para entrar outro
 _cons: OrderedDict[str, sqlite3.Connection] = OrderedDict()
+em_uso: set[str] = set()  # visitantes com WhatsApp ligado: o banco deles não sai da memória
 visitante: ContextVar[str] = ContextVar("visitante", default="")
 
 PADROES = {
@@ -58,8 +59,9 @@ def con() -> sqlite3.Connection:
     with _trava:
         if chave not in _cons:
             if chave:
-                while len(_cons) >= MAX_VISITANTES:
-                    _cons.popitem(last=False)[1].close()
+                livres = [k for k in _cons if k and k not in em_uso]
+                for k in livres[:max(0, len(_cons) - MAX_VISITANTES + 1)]:
+                    _cons.pop(k).close()
             else:
                 CAMINHO.parent.mkdir(parents=True, exist_ok=True)
             c = _cons[chave] = sqlite3.connect(":memory:" if chave else CAMINHO, check_same_thread=False)

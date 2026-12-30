@@ -1,14 +1,14 @@
-# Publica só a demonstração: o modo real fica bloqueado para os visitantes.
+# Site público: cada visitante tem banco e conexão de WhatsApp próprios.
 services:
   - type: web
     name: zap-auto
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements-publico.txt
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
-      - key: ZAPAUTO_MODO_REAL
-        value: nao
+      - key: ZAPAUTO_PUBLICO
+        value: "sim"
       - key: PYTHON_VERSION
         value: 3.13.1
       - key: TZ

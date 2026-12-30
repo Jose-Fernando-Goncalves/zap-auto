@@ -37,7 +37,7 @@ def avisar():
             _laco.call_soon_threadsafe(fila.put_nowait, "mudou")
 
 
-conexao = whats.Conexao(avisar)
+conexoes = whats.Conexoes(avisar)
 
 
 @asynccontextmanager
@@ -45,21 +45,29 @@ async def vida(_: FastAPI):
     global _laco
     _laco = asyncio.get_running_loop()
     dados.con()
+
+    async def faxina():
+        while True:
+            await asyncio.sleep(30)
+            await asyncio.to_thread(conexoes.limpar)
+
+    tarefa = asyncio.create_task(faxina())
     yield
-    conexao.desligar()
+    tarefa.cancel()
+    await asyncio.to_thread(conexoes.desligar_todas)
 
 
 app = FastAPI(title="ZapAuto", lifespan=vida)
 
 
 class UmBancoPorVisitante:
-    """No site publicado (modo real bloqueado), o que um visitante escreve não aparece para os outros."""
+    """No site publicado, o que um visitante escreve não aparece para os outros."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not whats.travado():
+        if scope["type"] != "http" or not (whats.publico() or whats.travado()):
             return await self.app(scope, receive, send)
         sessao = dict(scope["headers"]).get(b"x-sessao", b"").decode("latin-1")
         ficha = dados.visitante.set(sessao if re.fullmatch(r"[a-z0-9]{6,40}", sessao) else "anonimo")
@@ -95,7 +103,7 @@ class DemoIn(BaseModel):
 @app.get("/api/estado")
 def estado():
     return {"regras": dados.regras(), "config": dados.config(), "numeros": dados.numeros(),
-            "conversas": dados.conversas(), "conexao": conexao.resumo()}
+            "conversas": dados.conversas(), "conexao": conexoes.minha().resumo()}
 
 
 @app.get("/api/conversas/{id}")
@@ -169,25 +177,29 @@ def modo_real(m: ModoIn):
     """A chave do passo 1: libera ou fecha o modo real."""
     if m.ligado and whats.travado():
         raise HTTPException(403, "O modo real está bloqueado nesta instalação pelo arquivo .env.")
+    if m.ligado and dados.visitante.get() == "anonimo":
+        raise HTTPException(403, "Abra o site pelo navegador para ligar um número.")
     dados.salvar_config({"modo_real": "1" if m.ligado else "0"})
     if not m.ligado:
-        conexao.desligar()
+        conexoes.minha().desligar()
     avisar()
-    return conexao.resumo()
+    return conexoes.minha().resumo()
 
 
 @app.post("/api/conexao/ligar")
 def ligar():
     if not whats.liberado():
         raise HTTPException(403, "O modo real está desligado. Ative a chave do passo 1.")
-    conexao.ligar()
-    return conexao.resumo()
+    if not conexoes.tem_vaga():
+        raise HTTPException(429, "Já há muitos números ligados nesta demonstração. Tente de novo em alguns minutos.")
+    conexoes.minha().ligar()
+    return conexoes.minha().resumo()
 
 
 @app.post("/api/conexao/desligar")
 def desligar(sair: bool = False):
-    conexao.desligar(sair)
-    return conexao.resumo()
+    conexoes.minha().desligar(sair)
+    return conexoes.minha().resumo()
 
 
 @app.get("/api/eventos")

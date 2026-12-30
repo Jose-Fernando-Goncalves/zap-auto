@@ -1,3 +1,0 @@
-# Para publicar só a demonstração (sem a ligação com o WhatsApp).
-fastapi>=0.115
-uvicorn[standard]>=0.30
