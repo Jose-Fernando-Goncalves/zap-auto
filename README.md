@@ -2,6 +2,8 @@
 
 Site em Python que responde mensagens de WhatsApp por regras ("quando alguém escrever *horário*, o robô responde..."). Peça de portfólio.
 
+**Demonstração no ar:** https://zap-auto-v8q1.onrender.com (hospedagem grátis: se estiver parada, a primeira visita leva cerca de 1 minuto para abrir).
+
 Tem dois modos:
 
 - **Demonstração** (padrão): um celular na tela faz o papel do cliente. Nada é enviado ao WhatsApp.
