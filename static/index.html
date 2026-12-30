@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZapAuto: respostas automáticas de WhatsApp</title>
+<meta name="description" content="Peça de portfólio: site em Python que responde mensagens de WhatsApp por regras, com modo demonstração.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23087F5B'/%3E%3Cpath d='M8 10h16v9H14l-4 4v-4H8z' fill='%23C6F26B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="topo">
+ <a class="logo" href="#regras"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#087F5B"/><path d="M8 10h16v9H14l-4 4v-4H8z" fill="#C6F26B"/></svg>ZapAuto</a>
+ <a class="pill" id="pill" href="#conexao"><i></i><span>Demonstração</span></a>
+</header>
+
+<main>
+<!-- 1. Regras -->
+<section id="regras" class="hero"><div class="wrap g">
+ <div class="esq">
+  <span class="kick"><i></i>Modo demonstração</span>
+  <h1>Escreva como cliente. Veja o robô responder.</h1>
+  <p class="lead">O celular <span class="so-pc">ao lado</span><span class="so-cel">abaixo</span> é de mentira: nada sai para o WhatsApp. As regras são as mesmas que respondem no número de verdade.</p>
+  <div class="chips" id="chips"></div>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Regras"></div>
+  <div id="frase-area"></div>
+ </div>
+ <div class="dir">
+  <div class="phone"><div>
+   <header><span>ZA</span><div>ZapAuto<em>robô ligado</em></div><button id="recomecar" title="Recomeçar a conversa de teste">Recomeçar</button></header>
+   <div class="msgs" id="fone-msgs" aria-live="polite"></div>
+   <form class="send" id="fone-form"><input id="fone-in" placeholder="Escreva como cliente" aria-label="Mensagem do cliente" maxlength="300" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+  </div></div>
+ </div>
+</div></section>
+
+<!-- 2. Respostas -->
+<section id="respostas" class="band">
+ <svg class="deco" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#C6F26B" stroke-width="3" opacity=".22"><path d="M1130 60h210a26 26 0 0 1 26 26v92a26 26 0 0 1-26 26h-120l-46 40v-40h-44a26 26 0 0 1-26-26V86a26 26 0 0 1 26-26z"/><path d="M60 470h170a22 22 0 0 1 22 22v70a22 22 0 0 1-22 22h-40v34l-40-34H60a22 22 0 0 1-22-22v-70a22 22 0 0 1 22-22z"/></g>
+  <g fill="#fff" opacity=".07"><circle cx="1260" cy="560" r="170"/><circle cx="210" cy="90" r="120"/></g>
+  <g fill="#C6F26B" opacity=".5"><circle cx="1180" cy="132" r="7"/><circle cx="1212" cy="132" r="7"/><circle cx="1244" cy="132" r="7"/></g>
+ </svg>
+ <div class="wrap g2">
+  <div>
+   <span class="kick"><i></i>Hoje</span>
+   <div class="pct"><span id="n-pct">0</span><sup>%</sup></div>
+   <h2>das mensagens de hoje caíram em uma regra.</h2>
+   <p class="lead" id="resto"></p>
+  </div>
+  <div class="nuvem" id="nuvem"></div>
+ </div>
+ <div class="wrap">
+  <h3 class="sub">Quando nenhuma regra serve</h3>
+  <div class="reservas" id="reservas"></div>
+ </div>
+</section>
+
+<!-- 3. Conversas -->
+<section id="conversas" class="sec"><div class="wrap">
+ <div class="cab">
+  <div><span class="kick" style="color:var(--g2)"><i></i>Painel</span><h2>Conversas de hoje</h2></div>
+  <button class="link" id="apagar-ex" hidden>Apagar conversas de exemplo</button>
+ </div>
+ <div class="nums">
+  <div class="cartao v">
+   <svg class="fundo" viewBox="0 0 200 200" aria-hidden="true"><path d="M30 40h140a20 20 0 0 1 20 20v70a20 20 0 0 1-20 20H90l-40 34v-34H30a20 20 0 0 1-20-20V60a20 20 0 0 1 20-20z" fill="none" stroke="#C6F26B" stroke-width="6"/><circle cx="70" cy="95" r="9" fill="#C6F26B"/><circle cx="100" cy="95" r="9" fill="#C6F26B"/><circle cx="130" cy="95" r="9" fill="#C6F26B"/></svg>
+   <p class="rot">O robô respondeu</p>
+   <p class="gde"><b id="n-robo">0</b><span>de <b id="n-rec2">0</b> mensagens</span></p>
+   <div class="prog"><i id="prog"></i></div>
+   <p class="pe" id="prog-txt"></p>
+  </div>
+  <div class="cartao r">
+   <p class="rot">Chegaram hoje</p>
+   <p class="gde"><b id="n-rec">0</b><span>mensagens</span></p>
+   <div class="horas" id="horas" role="img" aria-label="Mensagens por hora"></div>
+  </div>
+  <div class="cartao w" id="cartao-esp">
+   <p class="rot">Esperam uma pessoa</p>
+   <p class="gde"><b id="n-esp">0</b><span id="esp-txt">conversas</span></p>
+   <div class="fila" id="fila"></div>
+   <button class="btn" id="atender">Atender agora</button>
+  </div>
+ </div>
+ <div class="caixa">
+  <div class="lista" id="lista"></div>
+  <div class="fio" id="fio"></div>
+ </div>
+</div></section>
+
+<!-- 4. Conexão -->
+<section id="conexao" class="sec escuro"><div class="wrap g3">
+ <div>
+  <span class="kick"><i></i>Modo real</span>
+  <h2>Ligar um número de verdade</h2>
+  <p class="lead">Com um número ligado, as mesmas regras respondem no WhatsApp. A ligação usa a neonize, uma biblioteca não oficial que funciona como o WhatsApp Web.</p>
+  <ol class="passos">
+   <li><b>Libere o modo real</b><span id="passo1-txt">Ative a chave abaixo. Dá para desligar quando quiser.</span><button class="chave" id="chave" role="switch" aria-checked="false"><i></i><span>Modo real desligado</span></button></li>
+   <li><b>Leia o QR code</b><span>No celular: WhatsApp, Aparelhos conectados, Conectar um aparelho.</span></li>
+   <li><b>Pronto</b><span>Quem escrever para esse número recebe a resposta da regra.</span></li>
+  </ol>
+  <div class="aviso"><b>Antes de ligar</b>
+   <p>O WhatsApp não autoriza esse tipo de ligação e pode bloquear o número. Use um chip secundário, nunca o seu número principal.</p>
+   <p>O robô só responde quem escreveu primeiro, ignora grupos e nunca inicia conversa.</p></div>
+ </div>
+ <div class="lado">
+  <div class="qr" id="qr"></div>
+  <form class="travas" id="travas">
+   <h3>Travas do modo real</h3>
+   <label>Responder só a estes números<input name="permitidos" placeholder="Vazio: responde a todos" maxlength="300"><small>Separe por vírgula, com DDD. Ex.: 11 90000-0142</small></label>
+   <label>Espera antes de responder (segundos)<input name="intervalo" type="number" min="1" max="60" required></label>
+   <button class="btn lime">Salvar travas</button><span class="ok" id="travas-ok" role="status"></span>
+  </form>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <b>ZapAuto</b>
+ <p>Peça de portfólio em Python (FastAPI e SQLite). As conversas de exemplo e os nomes são fictícios. Projeto sem vínculo com o WhatsApp ou a Meta.</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

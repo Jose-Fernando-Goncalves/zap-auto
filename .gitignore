@@ -1,0 +1,7 @@
+.venv/
+.env
+dados/
+__pycache__/
+.pytest_cache/
+prototipos/fotos/
+fotos/
